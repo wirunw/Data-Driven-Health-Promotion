@@ -21,7 +21,7 @@ body=f'''<body>
 <footer class="site"><div class="wrap">Workshop โดย ดร.ภก.วิรุณ เวชศิริ · คณะเภสัชศาสตร์ มหาวิทยาลัยธรรมศาสตร์ · ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น · ทุกเคสเป็นข้อมูลสมมติเพื่อการฝึก ไม่ได้มาจากพื้นที่จริง</div></footer>
 <div id="pshow" hidden role="dialog" aria-label="นำเสนอสไลด์"><div id="pstage"></div><div class="bar"><button type="button" id="pPrev" aria-label="สไลด์ก่อนหน้า">←</button><span id="pN"></span><span class="rot">หมุนจอเป็นแนวนอนเพื่อดูชัดขึ้น</span><button type="button" id="pNext" aria-label="สไลด์ถัดไป">→</button><button type="button" id="pClose">ปิด (Esc)</button></div></div>
 '''
-js='''<script>
+js=R('gate.html')+'''<script>
 (function(){
   const MASCOT_SRC=document.querySelector('.mascot').src;
   const $=s=>document.querySelector(s);

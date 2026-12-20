@@ -171,3 +171,4 @@ button.big{font-size:17px;padding:10px 22px}
 .tsl table.ft.rt tr td.lv.l2{background:#FFF6CC;color:#7A5A00}
 .tsl table.ft.rt tr td.lv.l1{background:#FBE9EC;color:#B00E28}
 .tsl table.ft.rt tr td.lv.l0{color:#9E9E9E;font-weight:400}
+@media (max-width:560px){.titles .kicker{display:none}.titles p{display:none}.logoutbtn{min-height:32px;padding:0 10px;font-size:12.5px}header.band .wrap{gap:8px}}

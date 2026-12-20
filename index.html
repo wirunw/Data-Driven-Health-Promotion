@@ -640,6 +640,7 @@ button.big{font-size:17px;padding:10px 22px}
 .tsl table.ft.rt tr td.lv.l2{background:#FFF6CC;color:#7A5A00}
 .tsl table.ft.rt tr td.lv.l1{background:#FBE9EC;color:#B00E28}
 .tsl table.ft.rt tr td.lv.l0{color:#9E9E9E;font-weight:400}
+@media (max-width:560px){.titles .kicker{display:none}.titles p{display:none}.logoutbtn{min-height:32px;padding:0 10px;font-size:12.5px}header.band .wrap{gap:8px}}
 
 </style>
 </head>
@@ -662,6 +663,60 @@ button.big{font-size:17px;padding:10px 22px}
 <footer class="site"><div class="wrap">Workshop โดย ดร.ภก.วิรุณ เวชศิริ · คณะเภสัชศาสตร์ มหาวิทยาลัยธรรมศาสตร์ · ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น · ทุกเคสเป็นข้อมูลสมมติเพื่อการฝึก ไม่ได้มาจากพื้นที่จริง</div></footer>
 <div id="pshow" hidden role="dialog" aria-label="นำเสนอสไลด์"><div id="pstage"></div><div class="bar"><button type="button" id="pPrev" aria-label="สไลด์ก่อนหน้า">←</button><span id="pN"></span><span class="rot">หมุนจอเป็นแนวนอนเพื่อดูชัดขึ้น</span><button type="button" id="pNext" aria-label="สไลด์ถัดไป">→</button><button type="button" id="pClose">ปิด (Esc)</button></div></div>
 <script>
+/* ===== Login gate (reusable). Change GATE to reuse on another page. ===== */
+(function(){
+  var GATE={
+    id:'ddhp-studio',
+    salt:'ddhp:',
+    hash:'2bf8fc970d789df15ab76533c4755e9ecdfb3b5583851c6011f05fb07ebb34bd',
+    kicker:'ThaiHealth Academy · Data-Driven Health Promotion',
+    title:'จากกองข้อมูล สู่การตัดสินใจ',
+    desc:'สตูดิโอฝึกใช้ AI วิเคราะห์ข้อมูลงานสร้างเสริมสุขภาพ ทีมจะพาเคสหนึ่งเคสเดินทีละรอบ จนได้ข้อเสนอและสไลด์ 10 หน้า',
+    points:[['แปดรอบ','จากโจทย์การตัดสินใจ เตรียมข้อมูลให้ปลอดภัย อ่านตัวเลข ฟังเสียงพื้นที่ จนถึงข้อเสนอและเรื่องเล่า'],['สี่เคสพร้อมไฟล์','ข้อมูลสมมติที่หน้าตาเหมือนข้อมูลจริงของภาคี ดาวน์โหลดใช้ได้ทันที'],['สไลด์ของทีม','สิบหน้าขึ้นเองจากสิ่งที่บันทึก ส่งออกเป็น PowerPoint ได้']],
+    say:'ใส่รหัสที่ อ.หมี แจ้งไว้ได้เลยครับ',
+    hint:'หน้านี้สำหรับผู้เข้าอบรม ใส่รหัสผ่านที่วิทยากรแจ้งในห้อง',
+    foot:'Workshop โดย ดร.ภก.วิรุณ เวชศิริ · คณะเภสัชศาสตร์ มหาวิทยาลัยธรรมศาสตร์',
+    logoFrom:'.logochip img', mascotFrom:'header .mascot', logoutInto:'header.band .wrap'
+  };
+  function sha256(s){function rr(v,a){return(v>>>a)|(v<<(32-a))}var mp=Math.pow,mw=mp(2,32),i,j,r='',w=[],bl=s.length*8,h=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],pc=k.length,ic={};for(var c=2;pc<64;c++){if(!ic[c]){for(i=0;i<313;i+=c)ic[i]=c;h[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0}}s+='\x80';while(s.length%64-56)s+='\x00';for(i=0;i<s.length;i++){j=s.charCodeAt(i);if(j>>8)return'';w[i>>2]|=j<<((3-i)%4)*8}w[w.length]=((bl/mw)|0);w[w.length]=(bl);var hh=h.slice(0,8);for(j=0;j<w.length;){var ww=w.slice(j,j+=16),oh=hh;hh=hh.slice(0,8);for(i=0;i<64;i++){var w15=ww[i-15],w2=ww[i-2],a=hh[0],e=hh[4],t1=hh[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hh[5])^((~e)&hh[6]))+k[i]+(ww[i]=(i<16)?ww[i]:(ww[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+ww[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0),t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hh[1])^(a&hh[2])^(hh[1]&hh[2]));hh=[(t1+t2)|0].concat(hh);hh[4]=(hh[4]+t1)|0}for(i=0;i<8;i++)hh[i]=(hh[i]+oh[i])|0}for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hh[i]>>(j*8))&255;r+=((b<16)?0:'')+b.toString(16)}return r}
+  var KEY='gate:'+GATE.id, root=document.documentElement;
+  function get(st){try{return st.getItem(KEY)}catch(e){return null}}
+  function ok(){return get(sessionStorage)===GATE.hash||get(localStorage)===GATE.hash}
+  if(!ok())root.classList.add('locked');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function build(){
+    var g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gateTitle');
+    var lg=document.querySelector(GATE.logoFrom),ms=document.querySelector(GATE.mascotFrom);
+    g.innerHTML='<section class="g-hero">'+(lg?'<div class="g-logo"><img alt="'+esc(lg.alt||'')+'" src="'+lg.src+'"></div>':'')+
+      '<p class="g-kicker">'+esc(GATE.kicker)+'</p><h1 id="gateTitle">'+esc(GATE.title)+'</h1><p class="g-desc">'+esc(GATE.desc)+'</p>'+
+      '<ul class="g-points">'+GATE.points.map(function(p){return'<li><b>'+esc(p[0])+'</b>'+esc(p[1])+'</li>'}).join('')+'</ul>'+
+      (ms?'<div class="g-say">'+esc(GATE.say)+'</div><img class="g-bear" alt="'+esc(ms.alt||'')+'" src="'+ms.src+'">':'')+'</section>'+
+      '<section class="g-side"><form novalidate><h2>เข้าสู่ระบบ</h2><p class="g-hint">'+esc(GATE.hint)+'</p>'+
+      '<label for="gatePw">รหัสผ่าน</label><div class="g-pw"><input id="gatePw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="gateErr"><button type="button" class="g-show" aria-pressed="false">แสดง</button></div>'+
+      '<label class="g-rem"><input type="checkbox" id="gateRem" checked> จำไว้ในเครื่องนี้ ไม่ต้องใส่รหัสทุกครั้ง</label>'+
+      '<button type="submit" class="g-go">เข้าใช้งาน</button><p class="g-err" id="gateErr" role="alert"></p></form>'+
+      '<p class="g-foot">'+esc(GATE.foot)+'</p></section>';
+    document.body.appendChild(g);
+    var pw=g.querySelector('#gatePw'),err=g.querySelector('#gateErr'),sh=g.querySelector('.g-show');
+    sh.addEventListener('click',function(){var on=pw.type==='password';pw.type=on?'text':'password';sh.textContent=on?'ซ่อน':'แสดง';sh.setAttribute('aria-pressed',on);pw.focus()});
+    g.querySelector('form').addEventListener('submit',function(e){e.preventDefault();
+      var v=pw.value.trim();
+      if(!v){err.textContent='กรุณาใส่รหัสผ่าน';pw.focus();return}
+      if(sha256(GATE.salt+v.toLowerCase())===GATE.hash){
+        try{(g.querySelector('#gateRem').checked?localStorage:sessionStorage).setItem(KEY,GATE.hash)}catch(x){}
+        pw.value='';err.textContent='';root.classList.remove('locked');window.scrollTo(0,0);
+      }else{err.textContent='รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง หรือถามผู้สอน';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');pw.select()}
+    });
+    var host=document.querySelector(GATE.logoutInto);
+    if(host){var b=document.createElement('button');b.type='button';b.className='logoutbtn';b.id='logoutBtn';b.textContent='ออกจากระบบ';
+      b.addEventListener('click',function(){try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(x){}root.classList.add('locked');setTimeout(function(){pw.focus()},50)});
+      var tb=host.querySelector('.themebtn');host.insertBefore(b,tb||null)}
+    if(root.classList.contains('locked'))setTimeout(function(){pw.focus()},50);
+  }
+  if(document.body)build();else document.addEventListener('DOMContentLoaded',build);
+})();
+
+</script><script>
 (function(){
   const MASCOT_SRC=document.querySelector('.mascot').src;
   const $=s=>document.querySelector(s);
