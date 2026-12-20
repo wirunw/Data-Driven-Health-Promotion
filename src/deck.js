@@ -9,11 +9,11 @@
     const usedFiles=()=>own()?v('own_files'):C()?names(C().raw):'';
     return [
       {cover:true,title:v('title')||v('decq')||'ชื่อเรื่องของทีม',sub:v('scqa_a'),meta:[v('name'),v('c_name')].filter(Boolean).join(' · ')},
-      {title:'สถานการณ์ และคำถามที่เราตอบ',blocks:[B(4,17,44,35,'สถานการณ์','scqa_s',{empty:'กรอก S ในรอบที่ 7'}),B(50,17,46,35,'คำถามของเรา','q_final',{s:'big'}),B(4,55,44,35,'ผู้ตัดสินใจ และทางเลือก','decider'),B(50,55,46,35,'ตัวชี้วัดหลัก และกฎการตัดสินใจ',()=>[v('indicator'),v('decrule')].filter(Boolean).join('\n'),{s:'navy'})]},
+      {title:'สถานการณ์ และคำถามที่เราตอบ',blocks:[B(4,17,44,35,'สถานการณ์','scqa_s',{empty:'กรอก S ในรอบที่ 7'}),B(50,17,46,35,'คำถามของเรา',()=>[v('q_final'),v('decq2')?'โจทย์รอง: '+v('decq2').replace(/\n/g,' · '):''].filter(Boolean).join('\n'),{s:'big'}),B(4,55,44,35,'ผู้ตัดสินใจ และทางเลือก','decider'),B(50,55,46,35,'ตัวชี้วัดหลัก และกฎการตัดสินใจ',()=>[v('indicator'),v('decrule')].filter(Boolean).join('\n'),{s:'navy'})]},
       {title:'ข้อมูลที่ใช้ และสิ่งที่ตัดออก',blocks:[B(4,17,44,30,'ไฟล์ที่ใช้',usedFiles,{s:'navy'}),B(50,17,46,30,'ตัดออกก่อนส่ง AI (สีแดง) และทำให้หยาบลง',()=>[v('redcols'),v('yellowcols')].filter(Boolean).join('\n'),{s:'red'}),B(4,50,44,40,'ปัญหาที่เจอในข้อมูล','dataissues',{list:1}),B(50,50,46,40,'บันทึกการทำความสะอาด','cleanlog',{list:1,s:'green'})]},
       {title:'ตัวเลขบอกอะไร',blocks:[B(4,17,58,73,'ตัวเลขสำคัญ (พร้อม n)','quantres',{list:1,s:'big'}),B(64,17,32,38,'สิ่งที่ตัวเลขชวนสงสัย','surprise',{s:'quote'}),B(64,57,32,33,'ใครหายไปจากข้อมูล','missing',{s:'red'})]},
       {title:'เสียงจากพื้นที่ และสาเหตุราก',blocks:[B(4,17,38,46,'ธีมหลัก','themes',{list:1}),B(44,17,52,46,'ผังก้างปลา: '+(v('fishhead')||'ปัญหาที่หัวปลา'),'fishbone',{list:1,s:'navy'}),B(4,66,92,24,'เสียงที่ยืนยัน','quotes',{s:'quote'})]},
-      {title:'ข้อค้นพบ',blocks:[B(4,17,60,73,'ข้อค้นพบ 3 ข้อ','insights',{list:2,s:'big'}),B(66,17,30,36,'ข้อความที่ขัดกับตัวเลข','contra',{s:'quote'}),B(66,55,30,35,'เทียบกับที่เราเดาไว้','guesscheck',{s:'green'})]},
+      {title:'ข้อค้นพบ',blocks:[B(4,17,60,50,'ข้อค้นพบ 3 ข้อ','insights',{list:2,s:'big'}),B(4,69,60,21,'คำตอบของโจทย์รอง','subans',{empty:'ไม่มีโจทย์รอง'}),B(66,17,30,36,'ข้อความที่ขัดกับตัวเลข','contra',{s:'quote'}),B(66,55,30,35,'เทียบกับที่เราเดาไว้','guesscheck',{s:'green'})]},
       {title:'ทางเลือก และเกณฑ์ที่ใช้เลือก',blocks:[B(4,17,56,73,'ทางเลือกทั้งหมด และคะแนน /20','options',{list:1}),B(62,17,34,40,'เกณฑ์ให้คะแนน',()=>'ผลต่อปัญหา\nทำได้ใน 3–6 เดือน\nต้นทุน\nความเป็นธรรมต่อกลุ่มเปราะบาง',{list:1,s:'navy'}),B(62,59,34,31,'ทางเลือกที่ทีมคิดเองก่อน','myopts',{list:1})]},
       {title:'ข้อเสนอของเรา และวิธีวัดผล',blocks:[B(4,17,92,22,'ข้อเสนอ','choice',{s:'red'}),B(4,42,44,48,'ทำไมเลือกข้อนี้','why'),B(50,42,46,23,'ตัวชี้วัดนำ','kpi_lead',{list:1,s:'green'}),B(50,67,46,23,'ตัวชี้วัดตาม','kpi_lag',{list:1,s:'green'})]},
       {title:'สิ่งที่เราขอ และแผนต่อจากนี้',blocks:[B(4,17,42,46,'สิ่งที่ขอจากผู้ตัดสินใจ','ask',{list:1,s:'red'}),B(48,17,48,46,'แผนเก็บข้อมูลรอบหน้า','nextdata',{list:1}),B(4,66,92,24,'ความเสี่ยง และวิธีรับมือ','risk',{list:1})]},
@@ -42,7 +42,7 @@
       '<div class="card exportcard"><h2>สไลด์ของทีม</h2><p class="lead">สไลด์ 10 หน้านี้ประกอบจากข้อสรุปที่ทีมบันทึกไว้ทั้ง 8 รอบ ถ้าจะแก้ข้อความ ให้กลับไปแก้ในรอบนั้นแล้วกลับมาหน้านี้ นำเสนอ 2 นาที เน้นหน้า 1, 6, 8 และ 9</p>'+
       (miss.length?'<p class="note" style="margin:8px 0 0">รอบที่ยังกรอกไม่ครบ: '+miss.map(r=>'<button type="button" class="ghost" data-tab="'+RT(r.n)+'" style="padding:2px 8px;font-size:13px">'+r.n+' '+r.short+'</button>').join(' ')+'</p>':'')+
       '<div class="row" style="margin-top:12px"><button type="button" class="primary" id="present">นำเสนอแบบเต็มจอ</button><button type="button" class="primary" id="pptx">ส่งออกเป็น PowerPoint</button><button type="button" id="cpAll">คัดลอกเนื้อหาทั้งหมด</button><span class="copied" id="sMsg" role="status" hidden></span></div></div>'+
-      '<div class="slgrid" id="slgrid">'+D.map((s,i)=>slideHTML(s,i,N)).join('')+'</div>'+
+      '<p class="note phone-only" style="margin:0 2px 8px">บนมือถือ กดที่สไลด์เพื่อดูเต็มจอ แล้วหมุนเครื่องเป็นแนวนอน ปัดซ้ายขวาเพื่อเปลี่ยนหน้า</p><div class="slgrid" id="slgrid">'+D.map((s,i)=>slideHTML(s,i,N)).join('')+'</div>'+
       '<div class="step"><span>ทำต่อได้อีก</span>ให้ AI ช่วยแต่งสไลด์ให้สวยขึ้น</div>'+
       '<article class="prompt f"><header><span class="code">★</span><div class="ttl"><b>ให้ AI สร้างสไลด์ที่ตกแต่งแล้ว</b><span>วางใน Gemini แล้วเลือก Canvas หรือวางเป็นแหล่งข้อมูลใน Notebook แล้วสั่งสร้างสไลด์</span></div></header><div class="body"><div class="promptbox" id="pA"></div><div class="row"><button type="button" class="primary" id="cpA">คัดลอก prompt</button><span class="copied" id="fA" hidden></span></div></div></article>'+
       tip('สไลด์ที่ AI แต่งให้ ต้องอ่านทวนทุกหน้าก่อนขึ้นจอ ตัวเลขต้องตรงกับที่ทีมบันทึกไว้ และต้องไม่มีชื่อหรือข้อมูลที่ชี้ตัวคนได้')+'</section>';
@@ -80,6 +80,8 @@
   function closeShow(){$('#pshow').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   $('#pPrev').addEventListener('click',()=>{showI--;drawShow()}); $('#pNext').addEventListener('click',()=>{showI++;drawShow()}); $('#pClose').addEventListener('click',closeShow);
   $('#pstage').addEventListener('click',()=>{showI++;drawShow()});
+  let tx=null; $('#pstage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  $('#pstage').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40){e.preventDefault();showI+=dx<0?1:-1;drawShow()}});
   document.addEventListener('keydown',e=>{if($('#pshow').hidden)return; if(e.key==='Escape')closeShow(); else if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();showI++;drawShow()} else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showI--;drawShow()}});
   window.addEventListener('resize',()=>{if(!$('#pshow').hidden)drawShow(); else if(tab===SL&&$('#slgrid'))fit($('#slgrid'))});
 

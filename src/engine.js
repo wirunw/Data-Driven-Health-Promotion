@@ -15,7 +15,7 @@
   const LBL={c_brief:'สถานการณ์ของเคส',c_who:'ผู้ตัดสินใจ',c_files:'รายชื่อไฟล์',c_raw:'ชื่อไฟล์ข้อมูลดิบ',c_clean:'ไฟล์สะอาด',c_qual:'ไฟล์ข้อความ',c_note:'ข้อมูลจากเจ้าของข้อมูล',name:'ชื่อกลุ่ม',members:'สมาชิก'};
   const PRODUCER={};
   ROUNDS.forEach(r=>(r.pre||[]).concat(r.fields).forEach(f=>{LBL[f[0]]=f[1];PRODUCER[f[0]]=r.n}));
-  const keysOf=s=>{const set=[];(s.T.join(' ')).replace(/\{(\w+)\}/g,(m,k)=>{if(!set.includes(k))set.push(k)});return set};
+  const keysOf=s=>{const set=[];(s.T.join(' ')).replace(/\{\??(\w+)\}/g,(m,k)=>{if(!set.includes(k))set.push(k)});return set};
 
   // ---------- theme ----------
   const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
@@ -35,13 +35,13 @@
   }
   const tip=t=>'<div class="tip"><img alt="" src="'+MASCOT_SRC+'"><div><b>อ.หมี แนะนำ</b><p>'+t+'</p></div></div>';
   function promptText(s,html){
-    const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>{const x=v(k);const miss=!x;const y=x||('[ยังไม่มี: '+(LBL[k]||k)+']');return html?'<span class="fill'+(miss?' miss':'')+'">'+esc(y)+'</span>':y});
+    const fill=t=>t.replace(/\{(\?)?(\w+)\}/g,(m,o,k)=>{const x=v(k);const miss=!x&&!o;const y=x||(o?'(ไม่มี)':'[ยังไม่มี: '+(LBL[k]||k)+']');return html?'<span class="fill'+(miss?' miss':'')+'">'+esc(y)+'</span>':y});
     const body=s.T.map(l=>html?fill(esc(l)):fill(l)).join('\n\n');
     return html?'<span class="lbl">บทบาทของ AI:</span> '+esc(s.R)+'\n\n<span class="lbl">งานที่ให้ทำ:</span>\n'+body+'\n\n<span class="lbl">รูปแบบคำตอบ:</span> '+esc(s.F)
                :'บทบาทของ AI: '+s.R+'\n\nงานที่ให้ทำ:\n'+body+'\n\nรูปแบบคำตอบ: '+s.F;
   }
-  const templateText=s=>'บทบาทของ AI: '+s.R+'\n\nงานที่ให้ทำ:\n'+s.T.map(l=>l.replace(/\{(\w+)\}/g,(m,k)=>'['+(LBL[k]||k)+']')).join('\n\n')+'\n\nรูปแบบคำตอบ: '+s.F;
-  const roundDone=n=>{const r=ROUNDS[n];const fs=r.fields.filter(f=>f[0]!=='evidence');return fs.filter(f=>v(f[0])).length>=Math.ceil(fs.length*0.6)};
+  const templateText=s=>'บทบาทของ AI: '+s.R+'\n\nงานที่ให้ทำ:\n'+s.T.map(l=>l.replace(/\{\??(\w+)\}/g,(m,k)=>'['+(LBL[k]||k)+']')).join('\n\n')+'\n\nรูปแบบคำตอบ: '+s.F;
+  const roundDone=n=>{const r=ROUNDS[n];const fs=r.fields.filter(f=>!['evidence','decq2','subans'].includes(f[0]));return fs.filter(f=>v(f[0])).length>=Math.ceil(fs.length*0.6)};
   const hasData=()=>!!(Object.values(S.f).some(Boolean)||S.team.name);
   function twoClick(b,armTxt,need,act){const orig=b.textContent;let t=null;b.addEventListener('click',()=>{if(need()&&!t){b.textContent=armTxt;b.classList.add('armed');t=setTimeout(()=>{t=null;b.textContent=orig;b.classList.remove('armed')},4000);return}clearTimeout(t);t=null;b.textContent=orig;b.classList.remove('armed');act()})}
   let DL=null; try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
@@ -120,10 +120,18 @@
     const c=C(); if(!c) return '<div class="card"><p class="lead">ยังไม่ได้เลือกเคส</p><button type="button" class="primary" data-tab="1">ไปเลือกเคส</button></div>';
     return '<div class="card brief"><div class="bhead"><span class="ci">'+c.icon+'</span><div><div class="kick">เคส '+c.no+'</div><h3>'+esc(c.name)+'</h3></div></div>'+
       '<div class="bmeta"><div><b>ตัวละคร</b>'+esc(c.persona)+'</div><div><b>เส้นตาย</b>'+esc(c.deadline)+'</div></div>'+
-      '<p>'+esc(c.story)+'</p><h4>โจทย์ให้ทีมเลือก 1 ข้อ (กดเพื่อเลือก)</h4><div class="qpick">'+c.qs.map((q,i)=>'<button type="button" data-q="'+i+'"'+(v('decq')===q?' class="on"':'')+'><b>'+(i+1)+'</b>'+esc(q)+'</button>').join('')+'</div>'+
+      '<p>'+esc(c.story)+'</p><h4>โจทย์ของเคส · เลือกโจทย์หลัก 1 ข้อ และเพิ่มโจทย์รองได้ไม่เกิน 2 ข้อ</h4><div class="qpick" id="qpick">'+qpickHTML()+'</div>'+
       '<h4>ไฟล์ที่มีในมือ</h4><ul class="flist">'+c.raw.map(x=>'<li><code>'+esc(x[1])+'</code> '+esc(x[2])+'</li>').join('')+'<li><code>04_…/</code> '+esc(c.qualDesc)+'</li><li><code>'+esc(c.clean.map(x=>x[1]).join(', '))+'</code> ไฟล์สำรองเมื่อทำความสะอาดไม่ทัน</li></ul>'+
       '<h4>ข้อมูลเพิ่มเติมจากเจ้าของข้อมูล</h4><p class="note" style="margin:0">'+esc(c.note)+'</p>'+fileChips('all')+'</div>';
   }
+  const subList=()=>String(S.f.decq2||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  function qpickHTML(){const c=C();if(!c)return '';const sub=subList();return c.qs.map((q,i)=>{const main=v('decq')===q, isSub=sub.includes(q);
+    return '<div class="qrow'+(main?' main':isSub?' sub':'')+'"><span class="qn">'+(i+1)+'</span><span class="qt">'+esc(q)+(main?' <em class="qb m">โจทย์หลัก</em>':isSub?' <em class="qb s">โจทย์รอง</em>':'')+'</span><span class="qa"><button type="button" class="sm'+(main?' primary':'')+'" data-qm="'+i+'" aria-pressed="'+main+'">โจทย์หลัก</button><button type="button" class="sm ghost" data-qs="'+i+'" aria-pressed="'+isSub+'"'+(main?' disabled':'')+'>'+(isSub?'− ไม่เป็นโจทย์รอง':'+ โจทย์รอง')+'</button></span></div>'}).join('')+'<p class="note" style="margin:4px 0 0">โจทย์หลักเป็นแกนของทุก prompt และสไลด์ ส่วนโจทย์รองจะถูกถามเพิ่มในรอบที่ 1, 5 และ 6 ว่าข้อมูลชุดเดียวกันตอบได้แค่ไหน</p>'}
+  function wireQpick(app){const box=app.querySelector('#qpick');if(!box)return;const c=C();
+    box.addEventListener('click',e=>{const m=e.target.closest('[data-qm]'),s2=e.target.closest('[data-qs]');if(!m&&!s2)return;
+      if(m){const q=c.qs[+m.dataset.qm];S.f.decq=q;S.f.decq2=subList().filter(x=>x!==q).join('\n')}
+      else{const q=c.qs[+s2.dataset.qs];let sub=subList();if(sub.includes(q))sub=sub.filter(x=>x!==q);else{if(sub.length>=2)sub.shift();sub.push(q)}S.f.decq2=sub.join('\n')}
+      save();box.innerHTML=qpickHTML();['decq','decq2'].forEach(k=>{const t=app.querySelector('#f_'+k);if(t)t.value=S.f[k]||''});renderTabs()})}
   function renderRound(app,r){
     const sc=S.score[r.n]||[0,0,0], c=C();
     let h='<section class="panel">'+
@@ -140,26 +148,28 @@
         '<div class="promptbox" data-pb="'+i+'">'+promptText(s,true)+'</div><div class="row"><button type="button" class="primary" data-cp="'+i+'">คัดลอก prompt '+r.n+'.'+(i+1)+'</button><button type="button" data-ex="'+i+'">แสดงทั้งหมด</button><span class="copied" hidden></span></div></div></article>').join('');
       h+='<p class="note" style="margin:6px 2px 0">ข้อความสีน้ำเงินมาจากที่ทีมบันทึกไว้ ข้อความสีแดง [ยังไม่มี: …] คือช่องที่ยังไม่ได้กรอก ให้กลับไปเติมก่อนคัดลอก</p>';
       if(c&&c.ref[r.n]) h+='<details class="card refbox"><summary><b>ตัวเลขอ้างอิงสำหรับเช็กคำตอบของ AI</b> <span class="note">เคส '+c.no+'</span></summary><p style="margin:8px 0 0">'+esc(c.ref[r.n])+'</p></details>';
-      h+='<div class="step"><span>ขั้นที่ 2</span>ช่วยกันพิจารณาคำตอบของ AI</div>'+
-      '<div class="card score">'+CRIT.map((cr,i)=>'<div class="crit"><div><b>'+cr[1]+'</b><span>'+cr[2]+'</span></div><div class="seg" role="radiogroup" aria-label="'+cr[1]+'">'+[1,2,3].map(x=>'<button type="button" role="radio" data-c="'+i+'" data-x="'+x+'" aria-checked="'+(sc[i]===x)+'">'+LV[x]+'</button>').join('')+'</div></div>').join('')+
-      '<div class="field" style="margin-top:10px"><label for="keep">AI เสนออะไรที่ทีมเก็บไว้ แก้ไข หรือทิ้งไป และเพราะอะไร</label><textarea id="keep" placeholder="หนึ่งถึงสองบรรทัดก็พอ ข้อความนี้จะไปอยู่ในสไลด์หน้าสุดท้าย">'+esc(S.keep[r.n]||'')+'</textarea></div>'+
-      '<details style="margin-top:8px"><summary class="note">เก็บคำตอบเต็มของ AI ไว้ย้อนดู (ไม่แสดงในสไลด์)</summary><textarea id="aiAns" class="aians" style="margin-top:6px" placeholder="วางคำตอบทั้งหมดจาก AI">'+esc(S.ai[r.n]||'')+'</textarea></details></div>'+
-      tip('ตรวจเล็ก ๆ หนึ่งอย่างก่อนไปต่อ: '+esc(r.chk));
+      h+=tip('ตรวจเล็ก ๆ หนึ่งอย่างก่อนบันทึก: '+esc(r.chk));
     }
-    h+='<div class="step"><span>'+(r.steps?'ขั้นที่ 3':'บันทึก')+'</span>บันทึกข้อสรุปของทีม</div><div class="card"><div class="fields">'+r.fields.map(fieldHTML).join('')+'</div><p class="feeds" style="margin:12px 0 0"><b>ส่งต่อ:</b> '+r.out+'</p></div>';
+    h+='<div class="step"><span>'+(r.steps?'ขั้นที่ 2':'บันทึก')+'</span>บันทึกข้อสรุปของทีม</div><div class="card"><div class="fields">'+r.fields.map(fieldHTML).join('')+'</div><p class="feeds" style="margin:12px 0 0"><b>ส่งต่อ:</b> '+r.out+'</p></div>';
     if(r.fallback&&!own()&&c) h+='<div class="card fallback2"><h3>ทำความสะอาดไม่ทัน?</h3><p class="note" style="margin:0 0 6px">ใช้ไฟล์สำรองที่สะอาดแล้วในรอบที่ 3 ได้เลย แต่ให้ทีมเขียนกฎและบันทึกการทำความสะอาดจากผลของ prompt 2.1 ไว้ เพราะต้องใช้ในสไลด์หน้า 3</p>'+fileChips('clean')+'</div>';
     if(r.noai) h+=tip(esc(r.chk));
+    if(r.steps){
+      h+='<div class="step"><span>ขั้นที่ 3</span>ทบทวนการใช้ AI ของรอบนี้</div>'+
+      '<div class="card score">'+CRIT.map((cr,i)=>'<div class="crit"><div><b>'+cr[1]+'</b><span>'+cr[2]+'</span></div><div class="seg" role="radiogroup" aria-label="'+cr[1]+'">'+[1,2,3].map(x=>'<button type="button" role="radio" data-c="'+i+'" data-x="'+x+'" aria-checked="'+(sc[i]===x)+'">'+LV[x]+'</button>').join('')+'</div></div>').join('')+
+      '<div class="field" style="margin-top:10px"><label for="keep">AI เสนออะไรที่ทีมเก็บไว้ แก้ไข หรือทิ้งไป และเพราะอะไร</label><textarea id="keep" placeholder="หนึ่งถึงสองบรรทัดก็พอ ข้อความนี้จะไปอยู่ในสไลด์หน้าสุดท้าย">'+esc(S.keep[r.n]||'')+'</textarea></div>'+
+      '<details style="margin-top:8px"><summary class="note">เก็บคำตอบเต็มของ AI ไว้ย้อนดู (ไม่แสดงในสไลด์)</summary><textarea id="aiAns" class="aians" style="margin-top:6px" placeholder="วางคำตอบทั้งหมดจาก AI">'+esc(S.ai[r.n]||'')+'</textarea></details></div>';
+    }
     h+='</section>';
     app.innerHTML=h;
     const refresh=()=>{if(!r.steps)return;app.querySelectorAll('[data-pb]').forEach(b=>{b.innerHTML=promptText(r.steps[+b.dataset.pb],true)})};
     app.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.tab)));
-    app.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{S.f.decq=C().qs[+b.dataset.q];save();const t=$('#f_decq');if(t)t.value=S.f.decq;app.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));renderTabs()}));
+    wireQpick(app);
     app.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{const s=r.steps[+b.dataset.cp];copy(promptText(s,false),b.parentNode.querySelector('.copied'),b.closest('.body'),s.canvas?'คัดลอกแล้ว นำไปวางใน Gemini แล้วเลือก Canvas':'คัดลอกแล้ว นำไปวางได้เลย')}));
     app.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{const p=app.querySelector('[data-pb="'+b.dataset.ex+'"]');p.classList.toggle('open');b.textContent=p.classList.contains('open')?'ย่อ':'แสดงทั้งหมด'}));
     app.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{const s=S.score[r.n]||[0,0,0];s[+b.dataset.c]=+b.dataset.x;S.score[r.n]=s;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))}));
     const k=$('#keep'); if(k) k.addEventListener('input',e=>{S.keep[r.n]=e.target.value;save()});
     const a=$('#aiAns'); if(a) a.addEventListener('input',e=>{S.ai[r.n]=e.target.value;save()});
-    app.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{S.f[el.dataset.f]=el.value;save();clearTimeout(el._r);el._r=setTimeout(refresh,250);clearTimeout(el._t);el._t=setTimeout(renderTabs,400)}));
+    app.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{S.f[el.dataset.f]=el.value;save();if((el.dataset.f==='decq'||el.dataset.f==='decq2')&&app.querySelector('#qpick')){clearTimeout(el._q);el._q=setTimeout(()=>{app.querySelector('#qpick').innerHTML=qpickHTML()},300)}clearTimeout(el._r);el._r=setTimeout(refresh,250);clearTimeout(el._t);el._t=setTimeout(renderTabs,400)}));
     wireGets(app);
     nav(app);
   }

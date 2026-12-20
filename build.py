@@ -19,7 +19,7 @@ body=f'''<body>
 <nav class="tabs" aria-label="ขั้นตอนของ workshop"><div class="wrap" id="tabbar"></div></nav>
 <main><div class="wrap" id="app"></div></main>
 <footer class="site"><div class="wrap">Workshop โดย ดร.ภก.วิรุณ เวชศิริ · คณะเภสัชศาสตร์ มหาวิทยาลัยธรรมศาสตร์ · ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น · ทุกเคสเป็นข้อมูลสมมติเพื่อการฝึก ไม่ได้มาจากพื้นที่จริง</div></footer>
-<div id="pshow" hidden role="dialog" aria-label="นำเสนอสไลด์"><div id="pstage"></div><div class="bar"><button type="button" id="pPrev" aria-label="สไลด์ก่อนหน้า">←</button><span id="pN"></span><button type="button" id="pNext" aria-label="สไลด์ถัดไป">→</button><button type="button" id="pClose">ปิด (Esc)</button></div></div>
+<div id="pshow" hidden role="dialog" aria-label="นำเสนอสไลด์"><div id="pstage"></div><div class="bar"><button type="button" id="pPrev" aria-label="สไลด์ก่อนหน้า">←</button><span id="pN"></span><span class="rot">หมุนจอเป็นแนวนอนเพื่อดูชัดขึ้น</span><button type="button" id="pNext" aria-label="สไลด์ถัดไป">→</button><button type="button" id="pClose">ปิด (Esc)</button></div></div>
 '''
 js='''<script>
 (function(){
