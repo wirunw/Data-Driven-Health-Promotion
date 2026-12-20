@@ -631,6 +631,15 @@ button.big{font-size:17px;padding:10px 22px}
 .three h3{color:var(--redFg)}
 .mini10>div em{color:#6B6B6B}
 .mini10>div.cv em{color:#fff}
+.tsl table.ft.rt tr:nth-child(6) td{background:transparent;font-weight:inherit;color:inherit}
+.tsl table.ft.rt th{text-align:center}
+.tsl table.ft.rt th:first-child{text-align:left}
+.tsl table.ft.rt td{padding:.18cqw .6cqw}
+.tsl table.ft.rt td.lv{text-align:center;font-weight:700}
+.tsl table.ft.rt tr td.lv.l3{background:#E5F2EA;color:#006838}
+.tsl table.ft.rt tr td.lv.l2{background:#FFF6CC;color:#7A5A00}
+.tsl table.ft.rt tr td.lv.l1{background:#FBE9EC;color:#B00E28}
+.tsl table.ft.rt tr td.lv.l0{color:#9E9E9E;font-weight:400}
 
 </style>
 </head>
@@ -1043,6 +1052,8 @@ button.big{font-size:17px;padding:10px 22px}
     ask:'งบหมวกเด็กราคาส่ง (จำนวนตามที่โรงเรียนสำรวจ × 220 บาท) · หนังสือขอความร่วมมือตำรวจสุ่มเดือนละครั้ง · ให้โรงเรียนจัดอาสาจราจรนักเรียน',
     aiuse:'ใช้ Gemini แปลงวันที่และคำนวณ ใช้ Notebook จัดธีม ไม่ส่งไฟล์ ER ให้ AI นับเองใน Sheets แล้วใช้เฉพาะตัวเลขรวม'}}
   };
+  const EX_SCORE={1:[3,3,3],2:[3,2,3],3:[3,3,2],4:[3,3,3],5:[2,2,3],6:[3,2,2],7:[3,3,3]};
+  const EX_KEEP={1:'เก็บคำถามแบบที่ 2 แต่เติม “เทียบกับอะไร” เอง ทิ้งตัวชี้วัดรองที่ไม่มีคอลัมน์รองรับ',2:'เก็บตารางปัญหาทั้งหมด แต่ไม่ใช้ข้อเสนอเติมค่าว่างด้วยค่าเฉลี่ย ให้เว้นว่างไว้แทน',3:'ตัวเลขภาพรวมตรงกับที่นับซ้ำใน Sheets จึงเก็บไว้ ทิ้งกราฟวงกลมที่ AI เสนอ',4:'เก็บธีมและคำพูดต้นทาง ค้นด้วย Ctrl+F แล้วมีจริง ตัดธีมที่มีคนพูดแค่ชิ้นเดียว',5:'AI สรุปข้อค้นพบข้อ 3 เกินข้อมูล ทีมลดความมั่นใจเหลือระดับกลาง',6:'เก็บทางเลือกใหม่ 1 ข้อ แก้คะแนนต้นทุนที่ AI ให้โดยไม่มีข้อมูลราคา',7:'เลือก SCQA แบบที่ 1 แล้วแก้เป็นภาษาพูดของทีม'};
   // ---------- state ----------
   const TEAM_DEF={name:'',members:'',own_brief:'',own_who:'',own_files:'',own_qual:'',own_note:''};
   function load(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}}
@@ -1147,7 +1158,7 @@ button.big{font-size:17px;padding:10px 22px}
     app.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{S.cs=b.dataset.case;save();render();renderTabs()}));
     app.querySelectorAll('[data-team]').forEach(el=>el.addEventListener('input',()=>{S.team[el.dataset.team]=el.value;save()}));
     const ex=$('#loadEx');
-    twoClick(ex,'กดอีกครั้งเพื่อเขียนทับด้วยตัวอย่าง',()=>Object.values(S.f).some(Boolean),()=>{const c=C();if(!c){$('#exMsg').textContent=own()?'โหมดงานของทีมไม่มีตัวอย่าง เลือกเคส 1–4 ก่อน':'เลือกเคสก่อน';return}const E=EXAMPLES[c.id];S.f=Object.assign({},E.f);S.team.name=E.team.name;S.team.members=E.team.members;S.keep={};save();render();renderTabs();$('#exMsg').textContent='โหลดตัวอย่างของเคส '+c.no+' แล้ว ดูได้ทุกรอบและหน้าสไลด์'});
+    twoClick(ex,'กดอีกครั้งเพื่อเขียนทับด้วยตัวอย่าง',()=>Object.values(S.f).some(Boolean),()=>{const c=C();if(!c){$('#exMsg').textContent=own()?'โหมดงานของทีมไม่มีตัวอย่าง เลือกเคส 1–4 ก่อน':'เลือกเคสก่อน';return}const E=EXAMPLES[c.id];S.f=Object.assign({},E.f);S.team.name=E.team.name;S.team.members=E.team.members;S.keep=Object.assign({},EX_KEEP);S.score=JSON.parse(JSON.stringify(EX_SCORE));save();render();renderTabs();$('#exMsg').textContent='โหลดตัวอย่างของเคส '+c.no+' แล้ว ดูได้ทุกรอบและหน้าสไลด์'});
     const msg=t=>{$('#clearMsg').textContent=t};
     twoClick($('#clearAll'),'กดอีกครั้งเพื่อยืนยันการล้างข้อมูล',()=>true,()=>{S=blank();try{localStorage.removeItem(SK)}catch(e){}render();renderTabs();$('#clearMsg').textContent='ล้างข้อมูลเรียบร้อยแล้ว'});
     $('#saveJ').addEventListener('click',()=>saveBlob(fname('.json'),new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),msg,'บันทึกไฟล์งานแล้ว'));
@@ -1283,6 +1294,9 @@ button.big{font-size:17px;padding:10px 22px}
   function deck(){
     const B=(x,y,w,h,label,k,opt)=>Object.assign({x,y,w,h,label,text:typeof k==='function'?k():v(k)},opt||{});
     const keeps=ROUNDS.map(r=>S.keep[r.n]?'รอบ '+r.n+' '+r.short+': '+S.keep[r.n].trim():'').filter(Boolean).join('\n');
+    const rated=ROUNDS.filter(r=>r.steps);
+    const ratingRows=(()=>{if(!rated.some(r=>(S.score[r.n]||[]).some(x=>x>0)))return null;return [['รอบ','ตรงคำถาม','ตัวเลขจริง','ใช้ต่อได้']].concat(rated.map(r=>{const sc=S.score[r.n]||[0,0,0];return [r.n+' '+r.short].concat([0,1,2].map(i=>LV[sc[i]]||'–'))}))})();
+    const ratingSum=()=>{const c={1:0,2:0,3:0};rated.forEach(r=>(S.score[r.n]||[]).forEach(x=>{if(x)c[x]++}));const n=c[1]+c[2]+c[3];return n?'ดี '+c[3]+' · พอใช้ '+c[2]+' · ยังไม่ดี '+c[1]+' (จาก '+n+' ช่อง)':''};
     const usedFiles=()=>own()?v('own_files'):C()?names(C().raw):'';
     return [
       {cover:true,title:v('title')||v('decq')||'ชื่อเรื่องของทีม',sub:v('scqa_a'),meta:[v('name'),v('c_name')].filter(Boolean).join(' · ')},
@@ -1294,12 +1308,13 @@ button.big{font-size:17px;padding:10px 22px}
       {title:'ทางเลือก และเกณฑ์ที่ใช้เลือก',blocks:[B(4,17,56,73,'ทางเลือกทั้งหมด และคะแนน /20','options',{list:1}),B(62,17,34,40,'เกณฑ์ให้คะแนน',()=>'ผลต่อปัญหา\nทำได้ใน 3–6 เดือน\nต้นทุน\nความเป็นธรรมต่อกลุ่มเปราะบาง',{list:1,s:'navy'}),B(62,59,34,31,'ทางเลือกที่ทีมคิดเองก่อน','myopts',{list:1})]},
       {title:'ข้อเสนอของเรา และวิธีวัดผล',blocks:[B(4,17,92,22,'ข้อเสนอ','choice',{s:'red'}),B(4,42,44,48,'ทำไมเลือกข้อนี้','why'),B(50,42,46,23,'ตัวชี้วัดนำ','kpi_lead',{list:1,s:'green'}),B(50,67,46,23,'ตัวชี้วัดตาม','kpi_lag',{list:1,s:'green'})]},
       {title:'สิ่งที่เราขอ และแผนต่อจากนี้',blocks:[B(4,17,42,46,'สิ่งที่ขอจากผู้ตัดสินใจ','ask',{list:1,s:'red'}),B(48,17,48,46,'แผนเก็บข้อมูลรอบหน้า','nextdata',{list:1}),B(4,66,92,24,'ความเสี่ยง และวิธีรับมือ','risk',{list:1})]},
-      {title:'ข้อจำกัด และการใช้ AI',blocks:[B(4,17,44,40,'ข้อมูลบอกได้แค่ไหน','limits',{s:'quote'}),B(4,60,44,30,'เราใช้ AI ช่วยตรงไหน และตรวจอย่างไร','aiuse'),B(50,17,46,73,'สิ่งที่ทีมเก็บ แก้ หรือทิ้ง จากคำตอบของ AI',()=>keeps,{list:1})]}
-    ];
+      {title:'ข้อจำกัด และการใช้ AI',blocks:[B(4,17,44,34,'ข้อมูลบอกได้แค่ไหน','limits',{s:'quote'}),B(4,54,44,36,'เราใช้ AI ช่วยตรงไหน และตรวจอย่างไร','aiuse'),B(50,17,46,45,'คะแนนที่ทีมให้คำตอบของ AI · '+(ratingSum()||'รอบ 1–7'),()=>'',{rows:ratingRows,rt:1,empty:'ยังไม่ได้ให้คะแนนในขั้นที่ 3 ของแต่ละรอบ'}),B(50,65,46,25,'สิ่งที่ทีมเก็บ แก้ หรือทิ้ง','',{list:1,keepsText:1})]}
+    ].map(sl=>{(sl.blocks||[]).forEach(b=>{if(b.keepsText)b.text=keeps});return sl});
   }
   function slideHTML(sl,i,N){
     if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">Data-Driven Health Promotion · ThaiHealth Academy</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ข้อเสนอของเราในหนึ่งประโยค</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · เคส')+'</div><img alt="" src="'+MASCOT_SRC+'"></div></div>';
-    const body=b=>{const L=lines(b.text); if(!L.length) return '<span class="phx">'+(b.empty||'ยังไม่ได้บันทึก')+'</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
+    const LVC={'ดี':'l3','พอใช้':'l2','ยังไม่ดี':'l1'};
+    const body=b=>{if(b.rows) return '<table class="ft rt">'+b.rows.map((r,i)=>'<tr>'+r.map((c,k)=>i===0?'<th>'+esc(c)+'</th>':'<td'+(k?' class="lv '+(LVC[c]||'l0')+'"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'; if(b.rows===null&&b.rt) return '<span class="phx">'+b.empty+'</span>'; const L=lines(b.text); if(!L.length) return '<span class="phx">'+(b.empty||'ยังไม่ได้บันทึก')+'</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
     return '<div class="tsw"><div class="tsl"><div class="th"><h2>'+esc(sl.title)+'</h2><span>'+esc(v('title')||'')+'</span></div>'+
       sl.blocks.map(b=>'<div class="bk '+(b.s||'')+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><b>'+esc(b.label)+'</b><div class="tx" data-fit>'+body(b)+'</div></div>').join('')+
       '<div class="tf"><span>'+esc([v('name'),v('c_name')].filter(Boolean).join(' · ')||'ชื่อกลุ่ม')+'</span><span>'+(i+1)+' / '+N+'</span></div></div></div>';
@@ -1308,7 +1323,7 @@ button.big{font-size:17px;padding:10px 22px}
   function outlineText(){
     const D=deck(); let t='';
     D.forEach((sl,i)=>{ if(sl.cover){t+='สไลด์ 1 · หน้าปก\nชื่อเรื่อง: '+sl.title+'\nข้อเสนอในหนึ่งประโยค: '+(sl.sub||'[ต้องเติม]')+'\nทีม: '+(sl.meta||'[ต้องเติม]')+'\n\n';return}
-      t+='สไลด์ '+(i+1)+' · '+sl.title+'\n'+sl.blocks.map(b=>'- '+b.label+': '+(String(b.text||'').trim().replace(/\n/g,' / ')||'[ต้องเติม]')).join('\n')+'\n\n'});
+      t+='สไลด์ '+(i+1)+' · '+sl.title+'\n'+sl.blocks.map(b=>'- '+b.label+': '+(b.rows?b.rows.slice(1).map(r=>r.join(' ')).join(' / '):(String(b.text||'').trim().replace(/\n/g,' / ')||'[ต้องเติม]'))).join('\n')+'\n\n'});
     return t.trim();
   }
   const P_SLIDE=()=>'บทบาทของ AI: คุณคือนักออกแบบสไลด์นำเสนอผลการวิเคราะห์ข้อมูลงานสร้างเสริมสุขภาพ ให้ผู้ตัดสินใจ\n\nงานที่ให้ทำ:\nสร้างสไลด์นำเสนอ 10 หน้า สำหรับ '+(v('c_who')||'ผู้ตัดสินใจ')+' จากเนื้อหาด้านล่าง ใช้เนื้อหาตามนี้เท่านั้น ห้ามเพิ่มตัวเลขหรือข้อมูลใหม่\n\n'+outlineText()+'\n\nรูปแบบคำตอบ: สไลด์ 16:9 ภาษาไทย หัวสไลด์เป็นประโยคข้อสรุปของหน้านั้น ข้อความต่อหน้าไม่เกิน 40 คำ หน้า 4 ทำเป็นกราฟจากตัวเลขที่ให้ หน้า 5 ทำเป็นผังก้างปลา หน้า 7 ทำเป็นตารางคะแนน โทนสีสุภาพ อ่านง่ายจากหลังห้อง ช่องที่เขียนว่า [ต้องเติม] ให้คงไว้ตามนั้น';
@@ -1391,7 +1406,10 @@ button.big{font-size:17px;padding:10px 22px}
           s.addShape(P.ShapeType.roundRect,{x,y,w,h,rectRadius:0.08,fill:{color:sty[0]},line:{color:sty[1],width:1}});
           s.addText(b.label,{x:x+0.12,y:y+0.06,w:w-0.24,h:0.32,fontFace:FONT,fontSize:11,bold:true,color:sty[2],valign:'middle',margin:0});
           const L=lines(b.text), base={x:x+0.12,y:y+0.4,w:w-0.24,h:Math.max(0.3,h-0.5),fontFace:FONT,fontSize:b.s==='big'||b.s==='red'?16:13,color:sty[3],bold:b.s==='red',italic:b.s==='quote',valign:'top',margin:0,fit:'shrink'};
-          if(!L.length) s.addText(b.empty||'ยังไม่ได้บันทึก',Object.assign({},base,{color:K.ph,italic:true,bold:false}));
+          const LF={'ดี':K.greenT,'พอใช้':K.goldT,'ยังไม่ดี':'FBE9EC'};
+          if(b.rows) s.addTable(b.rows.map((r,ri)=>r.map((c,ci)=>({text:c,options:{bold:ri===0||ci>0,color:ri===0?K.white:K.ink,fill:{color:ri===0?K.navy:(ci>0&&LF[c])||K.white},align:ci?'center':'left'}}))),{x:x+0.12,y:y+0.42,w:w-0.24,colW:[(w-0.24)*0.37,(w-0.24)*0.21,(w-0.24)*0.21,(w-0.24)*0.21],fontFace:FONT,fontSize:11,border:{type:'solid',color:K.line,pt:0.75},margin:[2,5,2,5]});
+          else if(b.rt) s.addText(b.empty,Object.assign({},base,{color:K.ph,italic:true,bold:false}));
+          else if(!L.length) s.addText(b.empty||'ยังไม่ได้บันทึก',Object.assign({},base,{color:K.ph,italic:true,bold:false}));
           else if(b.list) s.addText(L.map(t=>({text:t,options:{bullet:b.list===2?{type:'number'}:true,breakLine:true}})),base);
           else s.addText(String(b.text).trim(),base);
         });

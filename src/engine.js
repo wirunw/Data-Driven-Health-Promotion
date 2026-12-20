@@ -102,7 +102,7 @@
     app.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{S.cs=b.dataset.case;save();render();renderTabs()}));
     app.querySelectorAll('[data-team]').forEach(el=>el.addEventListener('input',()=>{S.team[el.dataset.team]=el.value;save()}));
     const ex=$('#loadEx');
-    twoClick(ex,'กดอีกครั้งเพื่อเขียนทับด้วยตัวอย่าง',()=>Object.values(S.f).some(Boolean),()=>{const c=C();if(!c){$('#exMsg').textContent=own()?'โหมดงานของทีมไม่มีตัวอย่าง เลือกเคส 1–4 ก่อน':'เลือกเคสก่อน';return}const E=EXAMPLES[c.id];S.f=Object.assign({},E.f);S.team.name=E.team.name;S.team.members=E.team.members;S.keep={};save();render();renderTabs();$('#exMsg').textContent='โหลดตัวอย่างของเคส '+c.no+' แล้ว ดูได้ทุกรอบและหน้าสไลด์'});
+    twoClick(ex,'กดอีกครั้งเพื่อเขียนทับด้วยตัวอย่าง',()=>Object.values(S.f).some(Boolean),()=>{const c=C();if(!c){$('#exMsg').textContent=own()?'โหมดงานของทีมไม่มีตัวอย่าง เลือกเคส 1–4 ก่อน':'เลือกเคสก่อน';return}const E=EXAMPLES[c.id];S.f=Object.assign({},E.f);S.team.name=E.team.name;S.team.members=E.team.members;S.keep=Object.assign({},EX_KEEP);S.score=JSON.parse(JSON.stringify(EX_SCORE));save();render();renderTabs();$('#exMsg').textContent='โหลดตัวอย่างของเคส '+c.no+' แล้ว ดูได้ทุกรอบและหน้าสไลด์'});
     const msg=t=>{$('#clearMsg').textContent=t};
     twoClick($('#clearAll'),'กดอีกครั้งเพื่อยืนยันการล้างข้อมูล',()=>true,()=>{S=blank();try{localStorage.removeItem(SK)}catch(e){}render();renderTabs();$('#clearMsg').textContent='ล้างข้อมูลเรียบร้อยแล้ว'});
     $('#saveJ').addEventListener('click',()=>saveBlob(fname('.json'),new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),msg,'บันทึกไฟล์งานแล้ว'));

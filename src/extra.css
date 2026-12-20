@@ -162,3 +162,12 @@ button.big{font-size:17px;padding:10px 22px}
 .three h3{color:var(--redFg)}
 .mini10>div em{color:#6B6B6B}
 .mini10>div.cv em{color:#fff}
+.tsl table.ft.rt tr:nth-child(6) td{background:transparent;font-weight:inherit;color:inherit}
+.tsl table.ft.rt th{text-align:center}
+.tsl table.ft.rt th:first-child{text-align:left}
+.tsl table.ft.rt td{padding:.18cqw .6cqw}
+.tsl table.ft.rt td.lv{text-align:center;font-weight:700}
+.tsl table.ft.rt tr td.lv.l3{background:#E5F2EA;color:#006838}
+.tsl table.ft.rt tr td.lv.l2{background:#FFF6CC;color:#7A5A00}
+.tsl table.ft.rt tr td.lv.l1{background:#FBE9EC;color:#B00E28}
+.tsl table.ft.rt tr td.lv.l0{color:#9E9E9E;font-weight:400}
