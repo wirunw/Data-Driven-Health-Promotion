@@ -24,7 +24,7 @@
     ].map(sl=>{(sl.blocks||[]).forEach(b=>{if(b.keepsText)b.text=keeps});return sl});
   }
   function slideHTML(sl,i,N){
-    if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">Data-Driven Health Promotion · ThaiHealth Academy</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ข้อเสนอของเราในหนึ่งประโยค</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · เคส')+'</div><img alt="" src="'+MASCOT_SRC+'"></div></div>';
+    if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">Data-Driven Health Promotion</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ข้อเสนอของเราในหนึ่งประโยค</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · เคส')+'</div><img alt="" src="'+MASCOT_SRC+'"></div></div>';
     const LVC={'ดี':'l3','พอใช้':'l2','ยังไม่ดี':'l1'};
     const body=b=>{if(b.rows) return '<table class="ft rt">'+b.rows.map((r,i)=>'<tr>'+r.map((c,k)=>i===0?'<th>'+esc(c)+'</th>':'<td'+(k?' class="lv '+(LVC[c]||'l0')+'"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'; if(b.rows===null&&b.rt) return '<span class="phx">'+b.empty+'</span>'; const L=lines(b.text); if(!L.length) return '<span class="phx">'+(b.empty||'ยังไม่ได้บันทึก')+'</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
     return '<div class="tsw"><div class="tsl"><div class="th"><h2>'+esc(sl.title)+'</h2><span>'+esc(v('title')||'')+'</span></div>'+
@@ -73,7 +73,7 @@
       '</section>';
     const show=t=>{const m=$('#hMsg');m.textContent=t;m.hidden=false};
     $('#goOwn').addEventListener('click',()=>{if(S.cs!=='own'){S.cs='own';S.f={};S.keep={};S.score={};S.ai={};save()}go(START)});
-    $('#dlPack').addEventListener('click',()=>{let t='ชุดคำสั่ง Data-Driven Health Promotion Studio\nดร.ภก.วิรุณ เวชศิริ · ThaiHealth Academy\nข้อความใน [ ] คือสิ่งที่ต้องเติมจากรอบก่อนหน้า\n\n';ROUNDS.forEach(r=>{t+='==============================\nรอบที่ '+r.n+' · '+r.short+' ('+r.tool+')\n==============================\n';if(r.pre)t+='ก่อนเปิด AI: '+r.pre.map(f=>f[1]).join(' · ')+'\n\n';(r.steps||[]).forEach((s,i)=>{t+='--- '+r.n+'.'+(i+1)+' '+s.h+'\nวิธีใช้: '+s.where+'\n\n'+templateText(s)+'\n\n'});t+='บันทึกของทีม: '+r.fields.map(f=>f[1]).join(' · ')+'\nตรวจเล็ก ๆ: '+r.chk+'\n\n'});saveBlob('ชุดคำสั่ง_DataStudio.txt',new Blob([t],{type:'text/plain;charset=utf-8'}),show,'ดาวน์โหลดชุดคำสั่งแล้ว')});
+    $('#dlPack').addEventListener('click',()=>{let t='ชุดคำสั่ง Data-Driven Health Promotion Studio\nดร.ภก.วิรุณ เวชศิริ\nข้อความใน [ ] คือสิ่งที่ต้องเติมจากรอบก่อนหน้า\n\n';ROUNDS.forEach(r=>{t+='==============================\nรอบที่ '+r.n+' · '+r.short+' ('+r.tool+')\n==============================\n';if(r.pre)t+='ก่อนเปิด AI: '+r.pre.map(f=>f[1]).join(' · ')+'\n\n';(r.steps||[]).forEach((s,i)=>{t+='--- '+r.n+'.'+(i+1)+' '+s.h+'\nวิธีใช้: '+s.where+'\n\n'+templateText(s)+'\n\n'});t+='บันทึกของทีม: '+r.fields.map(f=>f[1]).join(' · ')+'\nตรวจเล็ก ๆ: '+r.chk+'\n\n'});saveBlob('ชุดคำสั่ง_DataStudio.txt',new Blob([t],{type:'text/plain;charset=utf-8'}),show,'ดาวน์โหลดชุดคำสั่งแล้ว')});
     $('#dlCard').addEventListener('click',()=>{let t='โซ่ 8 ข้อ จากกองข้อมูลสู่การตัดสินใจ\n\n';ROUNDS.forEach(r=>{t+=r.n+'. '+r.short+' — '+r.t+'\n   ได้ออกมา: '+r.tag+'\n   ตรวจ: '+r.chk+'\n\n'});t+='กติกา: ตัดคอลัมน์ที่ชี้ตัวคนก่อนแนบไฟล์ · ทุกตัวเลขมี n · นับซ้ำหนึ่งตัวทุกรอบ · คนตัดสิน AI ช่วยร่าง\n';saveBlob('การ์ดโซ่8ข้อ_DataStudio.txt',new Blob([t],{type:'text/plain;charset=utf-8'}),show,'ดาวน์โหลดการ์ดแล้ว')});
   }
 
@@ -101,7 +101,7 @@
         const s=P.addSlide();
         if(sl.cover){
           s.background={color:K.red};
-          s.addText('Data-Driven Health Promotion · ThaiHealth Academy',{x:0.9,y:1.9,w:11,h:0.4,fontFace:FONT,fontSize:16,bold:true,color:K.gold});
+          s.addText('Data-Driven Health Promotion',{x:0.9,y:1.9,w:11,h:0.4,fontFace:FONT,fontSize:16,bold:true,color:K.gold});
           s.addText(sl.title,{x:0.9,y:2.3,w:11.5,h:1.5,fontFace:FONT,fontSize:40,bold:true,color:K.white,valign:'top',fit:'shrink'});
           s.addShape(P.ShapeType.rect,{x:0.9,y:3.95,w:2.2,h:0.07,fill:{color:K.gold},line:{color:K.gold}});
           s.addText(sl.sub||' ',{x:0.9,y:4.15,w:10.5,h:1.5,fontFace:FONT,fontSize:20,color:K.white,valign:'top',fit:'shrink'});

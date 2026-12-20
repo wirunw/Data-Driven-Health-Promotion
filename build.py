@@ -1,13 +1,13 @@
 import io
 R=lambda p:open('src/'+p,encoding='utf8').read()
-head=R('head.html').replace('</style>\n</head>',R('extra.css')+'\n</style>\n</head>')
+head=R('head.html').replace('<title>','<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23C8102E%22/%3E%3Crect%20x%3D%2212%22%20y%3D%2236%22%20width%3D%229%22%20height%3D%2216%22%20rx%3D%222%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2227.5%22%20y%3D%2227%22%20width%3D%229%22%20height%3D%2225%22%20rx%3D%222%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2243%22%20y%3D%2216%22%20width%3D%229%22%20height%3D%2236%22%20rx%3D%222%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M12%2026%20L30%2017%20L40%2021%20L53%209%22%20fill%3D%22none%22%20stroke%3D%22%23F4CD00%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%229%22%20r%3D%224%22%20fill%3D%22%23F4CD00%22/%3E%3C/svg%3E">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="theme-color" content="#C8102E">\n<title>',1).replace('</style>\n</head>',R('extra.css')+'\n</style>\n</head>')
 logo=R('logo.txt'); masc=R('mascot.txt')
 body=f'''<body>
 <header class="band">
   <div class="wrap">
     <div class="logochip"><img alt="คณะเภสัชศาสตร์ มหาวิทยาลัยธรรมศาสตร์" src="{logo}"></div>
     <div class="titles">
-      <div class="kicker">ThaiHealth Academy · Data-Driven Health Promotion</div>
+      <div class="kicker">Data-Driven Health Promotion</div>
       <h1>จากกองข้อมูล สู่การตัดสินใจ</h1>
       <p>สตูดิโอฝึกใช้ AI วิเคราะห์ข้อมูลงานสร้างเสริมสุขภาพ ทีละรอบ จนได้ข้อเสนอและสไลด์ 10 หน้า</p>
       <span class="casebadge" id="caseBadge"></span>
