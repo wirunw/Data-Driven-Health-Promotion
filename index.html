@@ -645,6 +645,14 @@ button.big{font-size:17px;padding:10px 22px}
 .tsl table.ft.rt tr td.lv.l0{color:#9E9E9E;font-weight:400}
 @media (max-width:560px){.titles .kicker{display:none}.titles p{display:none}.logoutbtn{min-height:32px;padding:0 10px;font-size:12.5px}header.band .wrap{gap:8px}}
 
+.bmeta .castby{display:block;margin-top:3px;font-size:12.5px;color:var(--redFg)}
+.bmeta .teamm{grid-column:1/-1}
+.bmeta .teamm .tm{display:inline-flex;align-items:baseline;gap:5px;margin:3px 10px 0 0;font-size:14px}
+.bmeta .teamm .tm i{font-style:normal;font-size:11.5px;color:var(--muted);background:var(--card,transparent);border:1px solid var(--tileBorder);border-radius:999px;padding:0 7px}
+.linkbtn{background:none;border:0;padding:0;color:var(--redFg);text-decoration:underline;cursor:pointer;font:inherit}
+.tsl.cv .tm2{position:absolute;left:7%;bottom:2.6%;font-size:1.05cqw;opacity:.85;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsl .tf .tmf{opacity:.8;margin-left:.6em}
+
 </style>
 </head>
 <body>
@@ -1126,6 +1134,9 @@ button.big{font-size:17px;padding:10px 22px}
     if(!c) return '';
     return ({c_brief:c.story,c_who:c.who,c_files:c.raw.map(x=>x[1]+' ('+x[2]+')').join(' · ')+' · ข้อความเชิงคุณภาพ '+c.qualDesc,c_raw:names(c.raw),c_clean:names(c.clean),c_qual:c.qual[1]+' ('+c.qualDesc+')',c_note:c.note,c_name:c.name})[k]||'';}
   const v=k=>String(k.startsWith('c_')?caseVar(k):k in S.team?S.team[k]:S.f[k]||'').trim();
+  const teamList=()=>String(S.team.members||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:：]+)[:：]\s*(.*)$/);return m?{role:m[1].replace(/\s*\(.*?\)\s*/g,'').trim(),name:m[2].replace(/^[.…\s]+$/,'').trim()}:{role:'',name:x}}).filter(t=>t.name);
+  const teamLead=()=>{const t=teamList();const l=t.find(x=>/หัวหน้า|ผู้ตัดสินใจ/.test(x.role));return l?l.name:''};
+  const teamLine=()=>teamList().map(t=>t.role?t.role+' '+t.name:t.name).join(' · ');
   const LBL={c_brief:'สถานการณ์ของเคส',c_who:'ผู้ตัดสินใจ',c_files:'รายชื่อไฟล์',c_raw:'ชื่อไฟล์ข้อมูลดิบ',c_clean:'ไฟล์สะอาด',c_qual:'ไฟล์ข้อความ',c_note:'ข้อมูลจากเจ้าของข้อมูล',name:'ชื่อกลุ่ม',members:'สมาชิก'};
   const PRODUCER={};
   ROUNDS.forEach(r=>(r.pre||[]).concat(r.fields).forEach(f=>{LBL[f[0]]=f[1];PRODUCER[f[0]]=r.n}));
@@ -1229,11 +1240,12 @@ button.big{font-size:17px;padding:10px 22px}
   const fieldHTML=([k,l,t,ph])=>'<div class="field'+(t==='area'?' wide':'')+'"><label for="f_'+k+'">'+l+'</label>'+(t==='input'?'<input id="f_'+k+'" data-f="'+k+'" value="'+esc(S.f[k]||'')+'" placeholder="'+esc(ph)+'">':'<textarea id="f_'+k+'" data-f="'+k+'" placeholder="'+esc(ph)+'">'+esc(S.f[k]||'')+'</textarea>')+'</div>';
   function feedsFrom(s){const ks=keysOf(s);const byR={};ks.forEach(k=>{if(k.startsWith('c_')){(byR.c=byR.c||[]).push(LBL[k]||k)}else if(PRODUCER[k]!==undefined){(byR[PRODUCER[k]]=byR[PRODUCER[k]]||[]).push(LBL[k].split(' (')[0])}});
     return Object.keys(byR).sort((a,b)=>a==='c'?-1:b==='c'?1:a-b).map(r=>'<span class="from'+(r==='c'?' fc':'')+'">'+(r==='c'?'เคส':'รอบ '+r)+'<em>'+byR[r].map(esc).join(' · ')+'</em></span>').join('')}
+  const teamMeta=()=>{const t=teamList();return '<div class="teamm"><b>ทีมของเรา'+(S.team.name?' · '+esc(S.team.name):'')+'</b>'+(t.length?t.map(x=>'<span class="tm">'+(x.role?'<i>'+esc(x.role)+'</i>':'')+esc(x.name)+'</span>').join(''):'<span class="note">ยังไม่ได้กรอกสมาชิก <button type="button" class="linkbtn" data-tab="1">กรอกที่หน้าเริ่มต้น</button></span>')+'</div>'};
   function caseCard(){
-    if(own()) return '<div class="card brief"><h3>งานของทีมเอง</h3><p>'+esc(S.team.own_brief||'ยังไม่ได้เล่าสถานการณ์ กลับไปกรอกที่หน้าเริ่มต้น')+'</p><p class="note">ผู้ตัดสินใจ: '+esc(S.team.own_who||'—')+'</p></div>';
+    if(own()) return '<div class="card brief"><h3>งานของทีมเอง</h3><p>'+esc(S.team.own_brief||'ยังไม่ได้เล่าสถานการณ์ กลับไปกรอกที่หน้าเริ่มต้น')+'</p><p class="note">ผู้ตัดสินใจ: '+esc(S.team.own_who||'—')+'</p>'+(teamList().length?'<div class="bmeta">'+teamMeta()+'</div>':'')+'</div>';
     const c=C(); if(!c) return '<div class="card"><p class="lead">ยังไม่ได้เลือกเคส</p><button type="button" class="primary" data-tab="1">ไปเลือกเคส</button></div>';
     return '<div class="card brief"><div class="bhead"><span class="ci">'+c.icon+'</span><div><div class="kick">เคส '+c.no+'</div><h3>'+esc(c.name)+'</h3></div></div>'+
-      '<div class="bmeta"><div><b>ตัวละคร</b>'+esc(c.persona)+'</div><div><b>เส้นตาย</b>'+esc(c.deadline)+'</div></div>'+
+      '<div class="bmeta"><div><b>ตัวละคร</b>'+esc(c.persona)+(teamLead()?'<span class="castby">รับบทโดย '+esc(teamLead())+' หัวหน้ากลุ่มของเรา</span>':'')+'</div><div><b>เส้นตาย</b>'+esc(c.deadline)+'</div>'+teamMeta()+'</div>'+
       '<p>'+esc(c.story)+'</p><h4>โจทย์ของเคส · เลือกโจทย์หลัก 1 ข้อ และเพิ่มโจทย์รองได้ไม่เกิน 2 ข้อ</h4><div class="qpick" id="qpick">'+qpickHTML()+'</div>'+
       '<h4>ไฟล์ที่มีในมือ</h4><ul class="flist">'+c.raw.map(x=>'<li><code>'+esc(x[1])+'</code> '+esc(x[2])+'</li>').join('')+'<li><code>04_…/</code> '+esc(c.qualDesc)+'</li><li><code>'+esc(c.clean.map(x=>x[1]).join(', '))+'</code> ไฟล์สำรองเมื่อทำความสะอาดไม่ทัน</li></ul>'+
       '<h4>ข้อมูลเพิ่มเติมจากเจ้าของข้อมูล</h4><p class="note" style="margin:0">'+esc(c.note)+'</p>'+fileChips('all')+'</div>';
@@ -1357,7 +1369,7 @@ button.big{font-size:17px;padding:10px 22px}
     const ratingSum=()=>{const c={1:0,2:0,3:0};rated.forEach(r=>(S.score[r.n]||[]).forEach(x=>{if(x)c[x]++}));const n=c[1]+c[2]+c[3];return n?'ดี '+c[3]+' · พอใช้ '+c[2]+' · ยังไม่ดี '+c[1]+' (จาก '+n+' ช่อง)':''};
     const usedFiles=()=>own()?v('own_files'):C()?names(C().raw):'';
     return [
-      {cover:true,title:v('title')||v('decq')||'ชื่อเรื่องของทีม',sub:v('scqa_a'),meta:[v('name'),v('c_name')].filter(Boolean).join(' · ')},
+      {cover:true,title:v('title')||v('decq')||'ชื่อเรื่องของทีม',sub:v('scqa_a'),meta:[v('name'),v('c_name')].filter(Boolean).join(' · '),team:teamLine()},
       {title:'สถานการณ์ และคำถามที่เราตอบ',blocks:[B(4,17,44,35,'สถานการณ์','scqa_s',{empty:'กรอก S ในรอบที่ 7'}),B(50,17,46,35,'คำถามของเรา',()=>[v('q_final'),v('decq2')?'โจทย์รอง: '+v('decq2').replace(/\n/g,' · '):''].filter(Boolean).join('\n'),{s:'big'}),B(4,55,44,35,'ผู้ตัดสินใจ และทางเลือก','decider'),B(50,55,46,35,'ตัวชี้วัดหลัก และกฎการตัดสินใจ',()=>[v('indicator'),v('decrule')].filter(Boolean).join('\n'),{s:'navy'})]},
       {title:'ข้อมูลที่ใช้ และสิ่งที่ตัดออก',blocks:[B(4,17,44,30,'ไฟล์ที่ใช้',usedFiles,{s:'navy'}),B(50,17,46,30,'ตัดออกก่อนส่ง AI (สีแดง) และทำให้หยาบลง',()=>[v('redcols'),v('yellowcols')].filter(Boolean).join('\n'),{s:'red'}),B(4,50,44,40,'ปัญหาที่เจอในข้อมูล','dataissues',{list:1}),B(50,50,46,40,'บันทึกการทำความสะอาด','cleanlog',{list:1,s:'green'})]},
       {title:'ตัวเลขบอกอะไร',blocks:[B(4,17,58,73,'ตัวเลขสำคัญ (พร้อม n)','quantres',{list:1,s:'big'}),B(64,17,32,38,'สิ่งที่ตัวเลขชวนสงสัย','surprise',{s:'quote'}),B(64,57,32,33,'ใครหายไปจากข้อมูล','missing',{s:'red'})]},
@@ -1370,7 +1382,7 @@ button.big{font-size:17px;padding:10px 22px}
     ].map(sl=>{(sl.blocks||[]).forEach(b=>{if(b.keepsText)b.text=keeps});return sl});
   }
   function slideHTML(sl,i,N){
-    if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">Data-Driven Health Promotion</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ข้อเสนอของเราในหนึ่งประโยค</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · เคส')+'</div><img alt="" src="'+MASCOT_SRC+'"></div></div>';
+    if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">Data-Driven Health Promotion</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ข้อเสนอของเราในหนึ่งประโยค</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · เคส')+'</div>'+(sl.team?'<div class="tm2">'+esc(sl.team)+'</div>':'')+'<img alt="" src="'+MASCOT_SRC+'"></div></div>';
     const LVC={'ดี':'l3','พอใช้':'l2','ยังไม่ดี':'l1'};
     const body=b=>{if(b.rows) return '<table class="ft rt">'+b.rows.map((r,i)=>'<tr>'+r.map((c,k)=>i===0?'<th>'+esc(c)+'</th>':'<td'+(k?' class="lv '+(LVC[c]||'l0')+'"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'; if(b.rows===null&&b.rt) return '<span class="phx">'+b.empty+'</span>'; const L=lines(b.text); if(!L.length) return '<span class="phx">'+(b.empty||'ยังไม่ได้บันทึก')+'</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
     return '<div class="tsw"><div class="tsl"><div class="th"><h2>'+esc(sl.title)+'</h2><span>'+esc(v('title')||'')+'</span></div>'+
@@ -1380,7 +1392,7 @@ button.big{font-size:17px;padding:10px 22px}
   function fit(root){root.querySelectorAll('[data-fit]').forEach(el=>{el.style.fontSize='';let n=0;let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollHeight>el.clientHeight+1&&n<14){f*=0.93;el.style.fontSize=f+'px';n++}})}
   function outlineText(){
     const D=deck(); let t='';
-    D.forEach((sl,i)=>{ if(sl.cover){t+='สไลด์ 1 · หน้าปก\nชื่อเรื่อง: '+sl.title+'\nข้อเสนอในหนึ่งประโยค: '+(sl.sub||'[ต้องเติม]')+'\nทีม: '+(sl.meta||'[ต้องเติม]')+'\n\n';return}
+    D.forEach((sl,i)=>{ if(sl.cover){t+='สไลด์ 1 · หน้าปก\nชื่อเรื่อง: '+sl.title+'\nข้อเสนอในหนึ่งประโยค: '+(sl.sub||'[ต้องเติม]')+'\nทีม: '+(sl.meta||'[ต้องเติม]')+(sl.team?'\nสมาชิก: '+sl.team:'')+'\n\n';return}
       t+='สไลด์ '+(i+1)+' · '+sl.title+'\n'+sl.blocks.map(b=>'- '+b.label+': '+(b.rows?b.rows.slice(1).map(r=>r.join(' ')).join(' / '):(String(b.text||'').trim().replace(/\n/g,' / ')||'[ต้องเติม]'))).join('\n')+'\n\n'});
     return t.trim();
   }
@@ -1451,7 +1463,8 @@ button.big{font-size:17px;padding:10px 22px}
           s.addText(sl.title,{x:0.9,y:2.3,w:11.5,h:1.5,fontFace:FONT,fontSize:40,bold:true,color:K.white,valign:'top',fit:'shrink'});
           s.addShape(P.ShapeType.rect,{x:0.9,y:3.95,w:2.2,h:0.07,fill:{color:K.gold},line:{color:K.gold}});
           s.addText(sl.sub||' ',{x:0.9,y:4.15,w:10.5,h:1.5,fontFace:FONT,fontSize:20,color:K.white,valign:'top',fit:'shrink'});
-          s.addText(sl.meta||' ',{x:0.9,y:6.5,w:10,h:0.4,fontFace:FONT,fontSize:14,color:K.white});
+          s.addText(sl.meta||' ',{x:0.9,y:6.3,w:10,h:0.4,fontFace:FONT,fontSize:14,color:K.white});
+          if(sl.team) s.addText(sl.team,{x:0.9,y:6.75,w:10.2,h:0.35,fontFace:FONT,fontSize:11,color:K.white,fit:'shrink'});
           return;
         }
         s.background={color:K.parch};
